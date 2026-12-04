@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- `radiomics_extract_features` tool: IBSI Phase 1 3D radiomics feature extraction (First-Order, 3D GLCM with 26-connectivity, and 3D GLRLM across 13 directions) from DICOM CT series or NIfTI volumes paired with RTSTRUCT contours.
+- Support for fixed bin size (`bin_width`, default 25.0) and fixed bin number (`bin_count`) discretisation.
+- Security rule R13 enforcing matching `FrameOfReferenceUID`, parameter bounds, ROI name redaction, and zero raw pixel or PHI exposure.
+
 ## [0.1.2] - 2026-12-04
 
 ### Changed

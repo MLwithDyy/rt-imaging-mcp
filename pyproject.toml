@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mahdy Firmansyah" }]
-keywords = ["mcp", "dicom", "nifti", "radiotherapy", "medical-imaging", "dose-volume-histogram"]
+keywords = ["mcp", "dicom", "nifti", "radiotherapy", "medical-imaging", "dose-volume-histogram", "radiomics"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",

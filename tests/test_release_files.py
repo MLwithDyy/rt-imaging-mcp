@@ -81,10 +81,3 @@ def test_no_workflow_grants_write_permissions_by_default() -> None:
         assert re.search(
             r"^permissions:\n  contents: read", read(f".github/workflows/{name}"), re.MULTILINE
         )
-
-
-def test_keywords_do_not_advertise_unimplemented_features() -> None:
-    keywords_line = next(
-        line for line in read("pyproject.toml").splitlines() if line.startswith("keywords")
-    )
-    assert "radiomics" not in keywords_line
