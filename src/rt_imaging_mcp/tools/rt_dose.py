@@ -47,7 +47,7 @@ def _slice_spacing(offsets: Any, frames: int) -> tuple[float | None, bool | None
     spacing = float(np.median(steps))
     if spacing <= 0:
         return None, None
-    return round(spacing, 4), bool(np.allclose(steps, steps[0], rtol=1e-3, atol=1e-3))
+    return round(spacing, 4), bool(np.allclose(steps, spacing, rtol=1e-3, atol=1e-3))
 
 
 def rt_dose_summary(config: Config, path: str) -> dict[str, Any]:

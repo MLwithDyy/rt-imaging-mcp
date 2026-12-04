@@ -210,9 +210,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Also return this structure name (exact match, case-insensitive). Can be repeated. "
         "Structure names can contain identifiers; enable names only for de-identified data.",
     )
-    parser.add_argument("--max-files", type=int, default=Config.max_files)
-    parser.add_argument("--max-depth", type=int, default=Config.max_depth)
-    parser.add_argument("--max-file-mb", type=int, default=Config.max_file_bytes // (1024 * 1024))
+    parser.add_argument(
+        "--max-files",
+        type=int,
+        default=Config.max_files,
+        help=f"Maximum files inspected per directory scan (>= 1, default {Config.max_files}).",
+    )
+    parser.add_argument(
+        "--max-depth",
+        type=int,
+        default=Config.max_depth,
+        help=f"Maximum subdirectory depth to traverse (0 = root only, default {Config.max_depth}).",
+    )
+    parser.add_argument(
+        "--max-file-mb",
+        type=int,
+        default=Config.max_file_bytes // (1024 * 1024),
+        help="Maximum single file size in MiB (>= 1, default 1024).",
+    )
     return parser
 
 

@@ -170,9 +170,10 @@ same structure. A planning system DVH export or a finer-sampling reference would
 
 The data used in Level 3 is credited as the collection page and the TCIA data usage policy require:
 
-- Dataset: Pancreatic-CT-CBCT-SEG, The Cancer Imaging Archive, https://doi.org/10.7937/TCIA.ESHQ-4D90, licensed under
-  CC BY 4.0. **Copy the exact citation text from the "Citations & Data Usage Policy" section of the collection page
-  here**, including the authors and the data descriptor if the page lists one.
+- Dataset: Hong, J., Reyngold, M., Crane, C., Cuaron, J., Hajj, C., Mann, J., Zinovoy, M., Yorke, E., LoCastro, E.,
+  Apte, A. P., & Mageras, G. (2021). *Breath-hold CT and cone-beam CT images with expert manual organ-at-risk
+  segmentations from radiation treatments of locally advanced pancreatic cancer* [Data set]. The Cancer Imaging
+  Archive. https://doi.org/10.7937/TCIA.ESHQ-4D90 (CC BY 4.0).
 - Platform citation that TCIA asks users to include: Clark K, Vendt B, Smith K, et al. The Cancer Imaging Archive (TCIA):
   maintaining and operating a public information repository. Journal of Digital Imaging 26(6), 1045-1057 (2013),
   https://doi.org/10.1007/s10278-013-9622-7 (verify against the collection page).

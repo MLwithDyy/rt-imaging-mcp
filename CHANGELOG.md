@@ -6,9 +6,23 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-11-19
+## [0.1.2] - 2026-12-04
+
+### Changed
+
+- Declared `numpy>=1.26` explicitly in runtime `[project] dependencies` instead of relying on transitive imports.
+- Unified weighted and unweighted `dose_at_volume` paths in `dvh.py` to avoid 9-decimal rounding drift on large voxel counts.
+- Clarified CLI `--help` descriptions for `--max-files`, `--max-depth`, and `--max-file-mb` bounds.
+
+### Fixed
+
+- Checked `uniform_slice_spacing` in `rt_dose_summary` against the median step (`spacing`) instead of `steps[0]`, matching `rt_dvh_metrics`.
+- Fixed broken Markdown link syntax inside the `git clone` code block in `README.md`.
+- Completed the TCIA dataset attribution citation in `docs/validation.md` and aligned `docs/threat-model.md` (rules R1 and R8) with the implementation.
 
 ## [0.1.1] - 2026-11-22
+
+## [0.1.0] - 2026-11-19
 
 ### Added
 

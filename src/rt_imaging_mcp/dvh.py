@@ -11,7 +11,6 @@ structure or is shared between two contour slabs, see ``slice_contributions``):
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -69,12 +68,12 @@ def dose_at_volume(
     sorted_weights: NDArray[np.float64] | None = None,
 ) -> float:
     """``D(percent)`` for ascending ``sorted_doses`` (with the matching ``sorted_weights``)."""
-    if sorted_weights is None:
-        count = len(sorted_doses)
-        needed = min(max(math.ceil(round(percent * count / 100.0, 9)), 1), count)
-        return float(sorted_doses[count - needed])
-    target = percent * float(sorted_weights.sum()) / 100.0
-    from_the_top = np.cumsum(sorted_weights[::-1])
+    weights = np.ones_like(sorted_doses) if sorted_weights is None else sorted_weights
+    target = percent * float(weights.sum()) / 100.0
+    from_the_top = np.cumsum(weights[::-1])
+    index = int(np.searchsorted(from_the_top, target - WEIGHT_TOLERANCE, side="left"))
+    index = min(index, len(sorted_doses) - 1)
+    return float(sorted_doses[::-1][index])
     index = int(np.searchsorted(from_the_top, target - WEIGHT_TOLERANCE, side="left"))
     index = min(index, len(sorted_doses) - 1)
     return float(sorted_doses[::-1][index])

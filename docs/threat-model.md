@@ -61,10 +61,10 @@ are rejected by default. A denylist fails silently whenever a tag is forgotten.
 
 Default allowlist (technical attributes), by keyword:
 
-`Modality`, `Rows`, `Columns`, `NumberOfFrames`, `BitsAllocated`, `BitsStored`, `PixelRepresentation`,
-`PhotometricInterpretation`, `PixelSpacing`, `SliceThickness`, `SpacingBetweenSlices`,
-`ImageOrientationPatient`, `ImagePositionPatient`, `SOPClassUID` (class only, not instance UIDs),
-`TransferSyntaxUID`, `RescaleSlope`, `RescaleIntercept`.
+`Modality`, `Rows`, `Columns`, `NumberOfFrames`, `SamplesPerPixel`, `BitsAllocated`, `BitsStored`,
+`HighBit`, `PixelRepresentation`, `PhotometricInterpretation`, `PixelSpacing`, `SliceThickness`,
+`SpacingBetweenSlices`, `ImageOrientationPatient`, `ImagePositionPatient`,
+`SOPClassUID` (class only, not instance UIDs), `TransferSyntaxUID`, `RescaleSlope`, `RescaleIntercept`.
 
 Disabled by default (opt-in by the user, with a documented warning): study and series dates and times,
 `StudyDescription`, `SeriesDescription`, `ProtocolName`, instance-level UIDs, `Manufacturer`, `ManufacturerModelName`.
@@ -116,7 +116,8 @@ and never quote values read from files.
 No tool writes, deletes, moves, renames or sends files. No network calls are made by the server.
 
 ### R8. Bounded work
-Every tool has limits: maximum files per scan, maximum directory depth, maximum file size, and a timeout.
+Every tool has hard limits: maximum files per scan, maximum directory depth, maximum file size,
+maximum contours per ROI, and maximum rasterisation work units.
 Limits are configurable and have conservative defaults.
 
 *Covers T7.*

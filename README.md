@@ -11,7 +11,8 @@ inspect medical image files (DICOM, NIfTI) on your own disk, with PHI-safe outpu
 
 > **Status: early development (pre-alpha).** DICOM scanning, allowlisted DICOM metadata, NIfTI header
 > information, RTSTRUCT, RTDOSE and RTPLAN summaries and approximate dose-volume metrics work today. Radiomics is planned,
-> not implemented. Dose-volume results are validated on synthetic phantoms only, not against a planning system.
+> not implemented. Dose-volume results are verified on synthetic phantoms and preliminary public-collection cases
+> against dicompyler-core, not validated against a treatment planning system.
 
 ## Read this first
 
@@ -85,7 +86,7 @@ claude mcp add rt-imaging -- uvx rt-imaging-mcp --root /path/to/images
 ### Install from source
 
 ```bash
-git clone [https://github.com/MLwithDyy/rt-imaging-mcp](https://github.com/MLwithDyy/rt-imaging-mcp)
+git clone https://github.com/MLwithDyy/rt-imaging-mcp.git
 cd rt-imaging-mcp
 uv sync
 uv run rt-imaging-mcp --root /path/to/de-identified/images
