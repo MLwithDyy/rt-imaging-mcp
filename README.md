@@ -62,7 +62,8 @@ identifiers (use `opaque_paths=true` to omit them), and prompt injection through
 
 Dose-volume metrics are checked against hand-calculated phantoms, against dicompyler-core on synthetic data, and
 against dicompyler-core on three patients of one public collection (preliminary: volume, mean dose, D50 and D2
-agree on all 39 structures within the stated tolerances; a few D95 and V(t) differences are unexplained).
+agree on all 39 structures within the stated tolerances; relative V(t) differences occurred only on near-zero volumes
+within 0.28 cm³ on planning-CT pairs, and one D95 outlier remains unexplained).
 They are **not** validated against a treatment planning system.
 See [docs/validation.md](docs/validation.md) for the numbers, the differences and how to reproduce them.
 The story of how two bias bugs in the dose-volume code were found (in Indonesian): [docs/validation-story.md](docs/validation-story.md).
