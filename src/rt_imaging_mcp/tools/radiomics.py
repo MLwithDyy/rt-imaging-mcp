@@ -103,6 +103,7 @@ def _validate_discretisation(
         raise InvalidParameterError()
     return None, bin_count
 
+
 _VolumeGrid = tuple[
     NDArray[np.float64],
     NDArray[np.float64],
@@ -110,6 +111,7 @@ _VolumeGrid = tuple[
     NDArray[np.float64],
     tuple[float, float, float],
 ]
+
 
 def _load_dicom_series_volume(
     config: Config,

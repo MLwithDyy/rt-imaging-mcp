@@ -251,9 +251,7 @@ def test_radiomics_security_and_validation_guards(tmp_path: Path) -> None:
             config, "ct_series", "rtstruct.dcm", roi_number=1, bin_width=10.0, bin_count=16
         )
     with pytest.raises(InvalidParameterError):
-        radiomics_extract_features(
-            config, "ct_series", "rtstruct.dcm", roi_number=1, bin_count=512
-        )
+        radiomics_extract_features(config, "ct_series", "rtstruct.dcm", roi_number=1, bin_count=512)
     with pytest.raises(InvalidParameterError):
         radiomics_extract_features(
             config, "ct_series", "rtstruct.dcm", roi_number=1, feature_classes=["wavelet"]

@@ -171,15 +171,15 @@ def _discretise_volume(
 
     fg_values = cropped_img[cropped_mask]
     origin = (
-    float(np.min(fg_values)) if (bin_width is not None and bin_origin is None) else bin_origin
+        float(np.min(fg_values)) if (bin_width is not None and bin_origin is None) else bin_origin
     )
     fg_bins, n_grey = discretise_values(
-    fg_values,
-    bin_width=bin_width,
-    bin_origin=origin,
-    bin_count=bin_count,
-    value_min=float(np.min(fg_values)),
-    value_max=float(np.max(fg_values)),
+        fg_values,
+        bin_width=bin_width,
+        bin_origin=origin,
+        bin_count=bin_count,
+        value_min=float(np.min(fg_values)),
+        value_max=float(np.max(fg_values)),
     )
     binned = np.zeros(cropped_img.shape, dtype=np.int64)
     binned[cropped_mask] = fg_bins
@@ -284,9 +284,7 @@ def extract_glcm_3d(
 
     off_diag = ii != jj
     inv_var = float(np.sum(p[off_diag] / (diff[off_diag] ** 2)))
-    correlation = (
-        float(np.sum((ii - mu_x) * (jj - mu_x) * p) / var_x) if std_x > _EPS else 1.0
-    )
+    correlation = float(np.sum((ii - mu_x) * (jj - mu_x) * p) / var_x) if std_x > _EPS else 1.0
     autocorrelation = float(np.sum(ii * jj * p))
 
     return {
