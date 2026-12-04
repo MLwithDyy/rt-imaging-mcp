@@ -61,43 +61,29 @@ Phantom kedua membuktikannya: sepuluh kontur dengan penampang yang membesar dari
 
 Sebagian besar selisih awal ternyata **bias di alatku sendiri**, bukan perbedaan model. Hipotesisku di tengah jalan ("sisa selisih kemungkinan perbedaan model") salah, dan data yang membantahnya.
 
-# Ada juga kesalahan dalam asumsi yang kubuat sendiri
+## Satu asumsi yang keliru soal pembanding
 
-Selain dua bug tersebut, ada satu kesalahan lain yang cukup penting.
+Selain dua bug di atas, aku sempat berasumsi volume yang dilaporkan dicompyler-core dihitung dari luas poligon kontur dikali ketebalan irisan, lalu mengubah skrip pembanding mengikuti asumsi itu. Setelah membaca kode sumber dicompyler-core, ternyata volumenya dihitung dari jumlah pusat piksel grid dosis di dalam kontur dikali ketebalan irisan (berbasis sampling grid, bukan luas poligon).
 
-Aku sempat menganggap bahwa volume yang dilaporkan dicompyler-core berasal dari luas kontur dikalikan ketebalan irisan.
+Perubahan skrip pembanding kukembalikan. Jangan menebak cara kerja pustaka pembanding hanya dari nama metrik—periksa langsung implementasinya.
 
-Berdasarkan asumsi itu, aku sempat mengubah skrip pembanding. Namun, setelah membaca kode sumber dicompyler-core, ternyata cara perhitungannya berbeda.
+## Pelajaran utama
 
-Pustaka tersebut menghitung jumlah piksel pada grid dosis yang berada di dalam kontur, kemudian mengalikannya dengan ketebalan irisan.
-
-Artinya, volume yang dihasilkan memang berbasis sampling grid.
-
-Aku akhirnya mengembalikan perubahan pada skrip pembanding tersebut.
-
-Dari sini ada satu pelajaran sederhana yang cukup penting: jangan terlalu cepat menyimpulkan cara kerja sebuah library hanya berdasarkan nama metrik atau hasil keluarannya. Kalau memungkinkan, periksa langsung implementasinya.
-
-## Beberapa hal yang kupelajari dari proses ini
-
-Ada beberapa hal yang cukup berkesan selama proses pengujian ini.
-
-1. **Phantom sederhana belum tentu cukup.** Phantom kubus yang kubuat sebelumnya lolos semua pengujian, tetapi tetap gagal mengungkap masalah ketika berhadapan dengan kontur organ yang lebih kompleks.
-2. **Hasil pengujian perlu disertai informasi diagnostik.** Menampilkan angka saja tidak selalu membantu. Informasi seperti ukuran voxel dan jarak antaririsan justru membantu menemukan pola yang sebelumnya tidak terlihat.
-3. **Phantom dengan jawaban analitik sangat membantu.** Membandingkan dua program hanya menunjukkan bahwa keduanya berbeda. Phantom dengan hasil yang sudah diketahui membantu menentukan implementasi mana yang bermasalah.
-4. **Tes juga perlu diuji.** Aku mencoba memasukkan kesalahan secara sengaja ke dalam kode, seperti menukar dimensi baris dan kolom atau mengabaikan bobot perhitungan. Tujuannya untuk memastikan pengujian benar-benar bisa mendeteksi kesalahan. Dari sini aku menemukan beberapa tes yang ternyata selalu lulus karena kesalahan penulisan atribut DICOM dan satu asersi `or True`.
-5. **Kesamaan hasil bukan jaminan kebenaran.** Dua program yang memberikan hasil serupa belum tentu benar. Begitu juga sebaliknya, hasil yang berbeda belum tentu menunjukkan adanya bug.
+1. **Phantom kubus tidak cukup.** Kubus sederhana lolos semua tes awal, tetapi gagal mengungkap masalah skala kerja maupun bias irisan rapat pada kontur organ nyata.
+2. **Tampilkan konteks diagnostik di tabel uji.** Menambah kolom ukuran voxel dan jarak irisan kontur langsung menyingkap pola penyebab selisih.
+3. **Gunakan phantom dengan jawaban analitik.** Pembanding hanya menunjukkan dua program berbeda; jawaban analitik memastikan mana yang keliru.
+4. **Uji juga tes-nya (mutation check).** Sengaja menanam bug (menukar baris/kolom, menghapus bobot irisan) mengungkap beberapa tes lama yang lolos palsu karena salah tulis atribut DICOM dan satu asersi `or True`.
+5. **Kesamaan hasil bukan bukti kebenaran.** Dua program bisa salah dengan cara yang sama, dan perbedaan kecil bisa lahir dari pilihan model yang sah.
 
 ## Yang belum terbukti
 
-Meskipun hasilnya sudah jauh lebih baik, masih ada beberapa keterbatasan yang perlu dicatat.
+Pengujian ini baru mencakup tiga pasien dari satu koleksi dan satu lokasi tumor, tanpa perbandingan dengan Treatment Planning System (TPS).
 
-Pengujian ini baru menggunakan tiga pasien dari satu koleksi dataset dengan satu lokasi tumor. Aku juga belum membandingkan hasilnya dengan Treatment Planning System (TPS).
+Satu struktur masih menunjukkan selisih D95 sebesar 1,112 Gy yang belum terjelaskan. Sementara itu, selisih persentase relatif > 2% pada beberapa metrik V(t) ternyata terjadi pada volume yang mendekati nol (misalnya 0,230 cm³ vs 0,220 cm³, selisih hanya 0,01 cm³ atau ~4 voxel di ambang batas); secara absolut seluruh metrik V20, V30, dan V40 pada pasangan CT perencanaan cocok dalam 0,28 cm³.
 
-Masih ada satu struktur dengan selisih D95 sebesar 1,112 Gy yang belum berhasil kujelaskan. Selain itu, beberapa metrik V(t) masih menunjukkan perbedaan lebih dari 2%.
+Nilai minimum dan maksimum dosis juga berbeda sistematis karena implementasiku menyampel lebih banyak irisan termasuk irisan ujung, sehingga kedua ekstrem voxel tunggal ini tidak dipakai untuk menarik kesimpulan.
 
-Nilai minimum dan maksimum dosis juga masih memiliki perbedaan sistematis karena implementasiku mengambil sampel pada lebih banyak irisan. Karena itu, kedua metrik tersebut belum kugunakan untuk menarik kesimpulan.
-
-Jadi, meskipun hasil validasinya menunjukkan peningkatan yang cukup besar, **alat ini belum tervalidasi untuk penggunaan klinis dan tidak boleh digunakan sebagai dasar pengambilan keputusan klinis.**
+**Alat ini belum tervalidasi untuk penggunaan klinis dan tidak boleh dipakai sebagai dasar pengambilan keputusan klinis.**
 
 ## Sumber
 
