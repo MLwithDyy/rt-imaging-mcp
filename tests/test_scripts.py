@@ -20,6 +20,18 @@ def _load() -> ModuleType:
 compare_dvh = _load()
 
 
+def test_volumes_require_exceeding_both_relative_and_absolute_tolerances() -> None:
+    rows = compare_dvh.compare(
+        {"V40Gy_cm3": 0.230}, {"V40Gy_cm3": 0.220}, 0.1, 2.0, tolerance_volume_cm3=0.5
+    )
+    assert rows[0]["exceeds"] is False
+
+    rows = compare_dvh.compare(
+        {"V40Gy_cm3": 50.0}, {"V40Gy_cm3": 48.0}, 0.1, 2.0, tolerance_volume_cm3=0.5
+    )
+    assert rows[0]["exceeds"] is True
+
+
 def test_identical_results_do_not_differ() -> None:
     metrics = {"volume_cm3": 1.0, "mean": 11.0, "D95": 10.3, "V11Gy_cm3": 0.4}
     rows = compare_dvh.compare(metrics, dict(metrics), 0.1, 2.0)

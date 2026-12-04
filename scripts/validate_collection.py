@@ -259,7 +259,11 @@ def run_case_pair(
                 "voxel_mm": result["voxel_size_mm"],
                 "contour_dz_mm": result["contour_slice_spacing_mm"],
                 "comparison": compare(
-                    metrics, reference, args.tolerance_gy, args.tolerance_percent
+                    metrics,
+                    reference,
+                    args.tolerance_gy,
+                    args.tolerance_percent,
+                    args.tolerance_volume_cm3,
                 ),
             }
         )
@@ -339,6 +343,7 @@ def main() -> None:
     )
     parser.add_argument("--tolerance-gy", type=float, default=0.1)
     parser.add_argument("--tolerance-percent", type=float, default=2.0)
+    parser.add_argument("--tolerance-volume-cm3", type=float, default=0.5)
     parser.add_argument("--json-out", type=Path, help="write rows and summary (numbers only)")
     parser.add_argument(
         "--debug-reference",

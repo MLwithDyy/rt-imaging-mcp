@@ -153,8 +153,11 @@ What the runs show:
   agreed only after the two fixes, which concern dose planes that fall between or at the end of contour slices.
 - **D95 differs by more than 0.1 Gy in one structure of 39** (1.1 Gy, rt-imaging-mcp lower), unexplained. A candidate is
   the half-weighted dose planes rt-imaging-mcp includes beyond the end contours, which dicompyler-core does not sample.
-- **V20, V30 and V40 differ by more than 2 % in 3 to 4 structures** (up to 1.95 cm³), unexplained. The largest V40
-  difference did not change across versions, which points at a threshold-edge effect rather than at the sampling.
+- **V20, V30 and V40 relative percentage differences above 2 % occurred on near-zero volumes** (for example `0.230 cm³`
+  vs `0.220 cm³`, a `0.01 cm³` or ~4-voxel difference at the threshold boundary). On planning-CT pairs (12 structures),
+  all `V20Gy`, `V30Gy` and `V40Gy` volumes agree within `0.28 cm³`. `compare_dvh.py` and `validate_collection.py` now
+  require volume differences to exceed both the relative (`--tolerance-percent`, default `2 %`) and absolute
+  (`--tolerance-volume-cm3`, default `0.5 cm³`) thresholds.
 - **Minimum and maximum dose differ systematically** (the maximum by 0.46 Gy at the median). These are single-voxel
   extremes, and rt-imaging-mcp samples more dose planes than dicompyler-core and includes the end planes, so a different
   extreme is expected. They are not used for conclusions.

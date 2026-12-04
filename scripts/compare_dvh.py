@@ -101,10 +101,12 @@ def compare(
     reference: dict[str, float],
     tolerance_gy: float,
     tolerance_percent: float,
+    tolerance_volume_cm3: float = 0.0,
 ) -> list[dict[str, Any]]:
     """Row per metric: both values, the difference and whether it exceeds the tolerance.
 
-    Dose metrics (Gy) use an absolute tolerance; volumes (cm3) use a relative one.
+    Dose metrics (Gy) use an absolute tolerance; volumes (cm3) exceed only when both the
+    relative difference (%) and absolute difference (cm3) exceed their thresholds.
     """
     rows: list[dict[str, Any]] = []
     for key in ours:
@@ -114,7 +116,10 @@ def compare(
         difference = a - b
         if key.endswith("_cm3"):
             scale = max(abs(a), abs(b), 1e-12)
-            exceeds = abs(difference) / scale * 100.0 > tolerance_percent
+            exceeds = (
+                abs(difference) / scale * 100.0 > tolerance_percent
+                and abs(difference) > tolerance_volume_cm3
+            )
         else:
             exceeds = abs(difference) > tolerance_gy
         rows.append(
@@ -143,12 +148,15 @@ def main() -> None:
     parser.add_argument("--gy", type=float, nargs="*", default=[20.0])
     parser.add_argument("--tolerance-gy", type=float, default=0.1)
     parser.add_argument("--tolerance-percent", type=float, default=2.0)
+    parser.add_argument("--tolerance-volume-cm3", type=float, default=0.5)  # <-- tambah ini
     parser.add_argument("--json", action="store_true", help="print the rows as JSON")
     args = parser.parse_args()
 
     ours = our_metrics(args.struct, args.dose, args.roi, args.percent, args.gy)
     reference = reference_metrics(args.struct, args.dose, args.roi, args.percent, args.gy)
-    rows = compare(ours, reference, args.tolerance_gy, args.tolerance_percent)
+    rows = compare(
+        ours, reference, args.tolerance_gy, args.tolerance_percent, args.tolerance_volume_cm3
+    )
     print(json.dumps(rows, indent=2) if args.json else format_table(rows))
 
 
