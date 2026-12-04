@@ -202,6 +202,27 @@ How to repeat or extend this:
 Rules for this step: obey each collection's licence and terms of use, keep the data outside the repository, and
 record only aggregate numbers here, never file names, identifiers or images.
 
+## Radiomics validation (IBSI Phase 1)
+
+`radiomics_extract_features` is implemented in pure NumPy (`src/rt_imaging_mcp/radiomics.py`) and verified in
+`tests/test_radiomics.py` against the Image Biomarker Standardisation Initiative (IBSI) Phase 1 digital phantom
+($4 \times 5 \times 4$ voxel grid, 74 active ROI voxels, fixed bin width $w = 1$):
+
+- **First-Order statistics (18 features):** mean, variance, skewness, kurtosis, median, minimum, 10th percentile,
+  90th percentile, maximum, interquartile range, range, mean absolute deviation, robust mean absolute deviation,
+  root mean square, energy, total energy, entropy, and uniformity.
+- **3D GLCM (18 features, 26-connectivity, distance 1, symmetric, merged across 13 directions):** joint maximum,
+  joint average, joint variance, joint entropy, difference average, difference variance, difference entropy,
+  sum average, sum variance, sum entropy, angular second moment, contrast, dissimilarity, inverse difference,
+  inverse difference moment, inverse variance, correlation, and autocorrelation.
+- **3D GLRLM (16 features, 26-connectivity, merged across 13 directions):** short runs emphasis, long runs emphasis,
+  low gray-level run emphasis, high gray-level run emphasis, short run low gray-level emphasis, short run high
+  gray-level emphasis, long run low gray-level emphasis, long run high gray-level emphasis, gray-level
+  non-uniformity, gray-level non-uniformity normalised, run length non-uniformity, run length non-uniformity
+  normalised, run percentage, gray-level variance, run length variance, and run entropy.
+
+All 52 consensus features match the IBSI Phase 1 benchmark tolerances in automated CI tests.
+
 ## Known differences from a planning system
 
 - Voxel-centre inclusion with no partial-volume weighting, so results depend on the dose grid resolution.

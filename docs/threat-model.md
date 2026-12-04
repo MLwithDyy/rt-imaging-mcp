@@ -1,6 +1,6 @@
 # Threat Model
 
-Status: draft v0.5 (rules R1-R12 implemented and tested for all current tools; CI added). Every rule in "Hard rules" must be enforced in code and covered by an automated test
+Status: draft v0.6 (rules R1-R13 implemented and tested for all current tools; CI added). Every rule in "Hard rules" must be enforced in code and covered by an automated test
 before the tool that depends on it is merged.
 
 ## 1. Purpose and scope
@@ -52,6 +52,7 @@ Therefore the security boundary of this project is **the tool output**, not the 
 | T9 | Identifier leakage through structure names | An RTSTRUCT ROI is named `PTV_Budi` or `Kasus 12 Bu Siti` |
 | T10 | Free text or identifiers in RT dose and plan objects | A beam is named `Boost Bu Siti`, a plan label contains a name, a referenced UID links records |
 | T11 | Misleading or unbounded dose-volume computation | A dose grid from another patient or study is paired with a structure set; a structure only partly covered by the grid; a huge contour set exhausts CPU or memory |
+| T12 | Unbounded, misaligned, or raw-intensity radiomics extraction | Pairing an image series with a mismatched RTSTRUCT, extracting huge volumes or invalid bin parameters, or leaking raw pixel arrays |
 
 ## 5. Hard rules
 
@@ -163,6 +164,15 @@ approximation. Frame of reference UIDs are compared but never returned.
 
 *Covers T11.*
 
+### R13. Radiomics extraction is bounded, aligned, and returns numbers only
+`radiomics_extract_features` pairs an image volume (CT DICOM series directory or NIfTI file) with an `RTSTRUCT` file.
+- **Frame of Reference:** For DICOM CT series + RTSTRUCT, both must carry a `FrameOfReferenceUID` and the UIDs must match (`FrameOfReferenceError`). For NIfTI + RTSTRUCT, physical coordinates are mapped via the NIfTI affine matrix and grid bounds are checked (`NoStructureVoxelsError`).
+- **Work & Memory Caps:** Series instance count is capped by `config.max_files`; total image volume memory is bounded by `MAX_IMAGE_VOXELS = 67_108_864` (e.g. $512 \times 512 \times 256$); contour rasterisation work is bounded by `MAX_RASTER_WORK` (`WorkLimitError`).
+- **Discretisation Parameters:** `bin_width` (Fixed Bin Size) or `bin_count` (Fixed Bin Number) must be finite positive numbers within bounds (`0 < bin_width <= 10_000`, `2 <= bin_count <= 256`); only one discretisation mode may be active per call (`InvalidParameterError`).
+- **PHI-Safe Output:** Only standardized or redacted structure names (R10), numeric feature dictionaries, voxel counts, and discretisation metadata are returned. No raw intensity arrays, histograms, or image paths are returned.
+
+*Covers T12.*
+
 ## 6. Acknowledged limits
 
 These belong in the README and must not be hidden:
@@ -193,6 +203,8 @@ These belong in the README and must not be hidden:
   (even-odd rule). Only axis-aligned grids in Gy with uniform slice spacing are supported. Results are validated on
   synthetic phantoms with hand-calculated answers, not against a treatment planning system or real patient data.
 - `rt_plan_summary` reports what the plan file states and does not infer a treatment technique.
+- `radiomics_extract_features` uses voxel-centre slab inclusion (overlap $\ge 50\%$) without gray-level resampling or
+  wavelet filtering, and supports axis-aligned uniform-spacing CT DICOM series or 3D NIfTI volumes only.
 - Numbers can still carry information (for example a very specific beam meterset). They are not treated as identifiers.
 - Only DICOM Part 10 files (with the "DICM" preamble and a transfer syntax in the file meta) are recognised.
   Older files without a preamble are reported as non-DICOM.

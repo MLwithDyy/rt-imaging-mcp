@@ -87,3 +87,7 @@ class NoStructureVoxelsError(RtImagingMcpError):
 
 class WorkLimitError(RtImagingMcpError):
     message = "computation exceeds the work limit"
+
+
+class NotImageSeriesError(RtImagingMcpError):
+    message = "path does not contain a readable image series"

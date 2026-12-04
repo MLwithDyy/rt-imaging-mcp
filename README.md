@@ -10,9 +10,10 @@ A local, read-only [Model Context Protocol](https://modelcontextprotocol.io) ser
 inspect medical image files (DICOM, NIfTI) on your own disk, with PHI-safe output by default.
 
 > **Status: early development (pre-alpha).** DICOM scanning, allowlisted DICOM metadata, NIfTI header
-> information, RTSTRUCT, RTDOSE and RTPLAN summaries and approximate dose-volume metrics work today. Radiomics is planned,
-> not implemented. Dose-volume results are verified on synthetic phantoms and preliminary public-collection cases
-> against dicompyler-core, not validated against a treatment planning system.
+> information, RTSTRUCT, RTDOSE and RTPLAN summaries, approximate dose-volume metrics, and IBSI-validated 3D radiomics
+> feature extraction work today. Dose-volume results are verified on synthetic phantoms and preliminary public-collection
+> cases against dicompyler-core, and radiomics features are verified against IBSI Phase 1 reference phantom values;
+> neither is validated against a treatment planning system.
 
 ## Read this first
 
@@ -32,6 +33,7 @@ inspect medical image files (DICOM, NIfTI) on your own disk, with PHI-safe outpu
 | `nifti_info` | Shape, voxel size, data type, units and orientation from the NIfTI header. Free-text header fields are never returned. |
 | `rt_dose_summary` | RTDOSE grid: dose type and units, grid size, voxel size, whole-grid maximum and mean dose, non-zero voxel count. No dose array, no grid position. |
 | `rt_plan_summary` | RTPLAN: intent, approval status, fractions, one entry per beam (type, radiation, energy, angles, dose, meterset) and prescription doses. No plan, beam or machine names. |
+| `radiomics_extract_features` | IBSI-validated 3D radiomics features (First-Order, 3D GLCM, 3D GLRLM) for one RTSTRUCT structure on a CT DICOM series or NIfTI volume. Refuses mismatched frames of reference; no pixel arrays returned. |
 | `rt_dvh_metrics` | Dose statistics, D(p) and V(t) for one structure of an RTSTRUCT on an RTDOSE grid (for example D95, D2, V20 Gy). Approximate; refuses mismatched frames of reference. |
 | `rt_structure_summary` | One entry per RTSTRUCT structure: interpreted type, contour and slice counts, extent, approximate planar volume. Names are returned only if standard (TG-263 style), otherwise `null`. |
 
@@ -46,8 +48,9 @@ All tools are read-only and are declared as such to the client.
   names (a TG-263-style subset) and fixed-token target names such as `PTV_High` are returned; others are `null`.
 - **RT dose and plan output is numbers and enumerated codes only.** Plan, beam and machine names, reviewer names and
   other free text are never returned.
-- **Dose-volume metrics refuse inconsistent input.** The structure set and dose must share a frame of reference and
-  use a supported grid; results are labelled approximate and computation is bounded.
+- **Dose-volume and radiomics tools refuse inconsistent input.** Structure sets must share a frame of reference with
+  the paired DICOM dose or CT series and use a supported grid; discretisation parameters, volume dimensions, and
+  rasterisation work are strictly bounded.
 - **No pixel data**, ever (the dose grid is read to compute statistics and is never returned).
 - **One root directory.** The server refuses to start without `--root` (or `RT_IMAGING_MCP_ROOT`). `..`, absolute paths
   outside the root and symlinks that leave the root are rejected.
@@ -64,9 +67,9 @@ Dose-volume metrics are checked against hand-calculated phantoms, against dicomp
 against dicompyler-core on three patients of one public collection (preliminary: volume, mean dose, D50 and D2
 agree on all 39 structures within the stated tolerances; relative V(t) differences occurred only on near-zero volumes
 within 0.28 cm³ on planning-CT pairs, and one D95 outlier remains unexplained).
-They are **not** validated against a treatment planning system.
+Radiomics features (First-Order, 3D GLCM, and 3D GLRLM) are verified against the IBSI Phase 1 digital phantom
+reference values. Neither tool is validated against a treatment planning system.
 See [docs/validation.md](docs/validation.md) for the numbers, the differences and how to reproduce them.
-The story of how two bias bugs in the dose-volume code were found (in Indonesian): [docs/validation-story.md](docs/validation-story.md).
 
 ## Install and run
 
@@ -144,7 +147,7 @@ and a pre-commit hook. Do not attach real patient data to issues or pull request
 1. DICOM and NIfTI basics (done, pre-alpha)
 2. CI on Python 3.11-3.13, Linux and Windows (done)
 3. Radiotherapy objects: RTSTRUCT, RTDOSE and RTPLAN summaries and approximate DVH metrics (done)
-4. Radiomics feature extraction with validation against IBSI reference data
+4. Radiomics feature extraction with validation against IBSI reference data (done)
 5. Release to PyPI (done)
 
 ## Related work
