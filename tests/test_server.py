@@ -37,6 +37,7 @@ EXPECTED_TOOLS = {
     "rt_dose_summary",
     "rt_plan_summary",
     "rt_dvh_metrics",
+    "radiomics_extract_features",
 }
 
 
@@ -252,3 +253,31 @@ def test_main_exits_without_root(
         main([])
     assert info.value.code == 2
     assert "Provide --root" in capsys.readouterr().err
+
+
+def test_radiomics_through_server(root: Path) -> None:
+    from tests.test_radiomics_tool import _write_ct_series, _write_rtstruct
+
+    frame_uid = "1.2.826.0.1.3680043.8.498.99999999"
+    _write_ct_series(root / "rad_ct", frame_uid=frame_uid)
+    _write_rtstruct(
+        root / "rad_struct.dcm",
+        frame_uid=frame_uid,
+        roi_number=1,
+        roi_name="GTV",
+        z_slices=[2.0, 4.0, 6.0, 8.0],
+    )
+    srv = create_server(Config.from_root(root))
+    result = call(
+        srv,
+        "radiomics_extract_features",
+        {
+            "image_path": "rad_ct",
+            "struct_path": "rad_struct.dcm",
+            "roi_number": 1,
+            "bin_width": 25.0,
+        },
+    ).structured_content
+    assert result["voxel_count"] == 256
+    assert result["name"] == "GTV"
+    assert set(result["features"].keys()) == {"first_order", "glcm", "glrlm"}

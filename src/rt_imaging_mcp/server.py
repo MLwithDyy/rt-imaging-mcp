@@ -21,7 +21,7 @@ from rt_imaging_mcp import __version__
 from rt_imaging_mcp.config import ENV_ROOT, Config
 from rt_imaging_mcp.security.allowlist import OPT_IN_KEYWORDS
 from rt_imaging_mcp.security.errors import ConfigError, RtImagingMcpError
-from rt_imaging_mcp.tools import dicom, nifti, rt, rt_dose, rt_dvh, rt_plan
+from rt_imaging_mcp.tools import dicom, nifti, radiomics, rt, rt_dose, rt_dvh, rt_plan
 
 INSTRUCTIONS = (
     "Read-only access to local medical image files (DICOM, NIfTI) below one configured "
@@ -179,6 +179,37 @@ def create_server(config: Config) -> MCPServer:
         """
         return rt_dvh.rt_dvh_metrics(
             config, struct_path, dose_path, roi_number, dose_percentages, volume_thresholds_gy
+        )
+
+    @server.tool(
+        name="radiomics_extract_features",
+        title="Extract 3D radiomics features for one structure",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def radiomics_extract_features(
+        image_path: str,
+        struct_path: str,
+        roi_number: int,
+        bin_width: float | None = None,
+        bin_count: int | None = None,
+        feature_classes: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Extract IBSI-validated 3D radiomics features for one structure (paths relative to root).
+
+        Combines an RTSTRUCT with either a 3D DICOM image series directory (e.g. CT) or a
+        3D NIfTI file (.nii / .nii.gz). Use rt_structure_summary to find roi_number.
+        Specify either bin_width (fixed bin size, default 25.0) or bin_count (fixed bin number).
+        Returns First-Order, 3D GLCM and 3D GLRLM numeric features; never raw pixel arrays.
+        """
+        return radiomics.radiomics_extract_features(
+            config,
+            image_path,
+            struct_path,
+            roi_number,
+            bin_width,
+            bin_count,
+            feature_classes,
         )
 
     return server

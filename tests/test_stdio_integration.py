@@ -51,6 +51,7 @@ def test_server_over_stdio(root: Path) -> None:
         "rt_dose_summary",
         "rt_plan_summary",
         "rt_dvh_metrics",
+        "radiomics_extract_features",
     }
     assert results["meta"].is_error is False
     assert results["scan"].is_error is False
