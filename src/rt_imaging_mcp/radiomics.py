@@ -322,6 +322,7 @@ def _accumulate_runs_1d(line: NDArray[np.int64], runs: list[tuple[int, int]]) ->
         if val > 0:
             runs.append((val, length))
 
+
 def _glrlm_entry_points(
     sz: int, sy: int, sx: int, dz: int, dy: int, dx: int
 ) -> list[tuple[int, int, int]]:
@@ -361,6 +362,7 @@ def _glrlm_entry_points(
                 points.append((z, y, sx - 1))
 
     return points
+
 
 def extract_glrlm_3d(
     image: NDArray[np.float64],

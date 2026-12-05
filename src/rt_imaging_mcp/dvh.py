@@ -75,6 +75,7 @@ def dose_at_volume(
     index = min(index, len(sorted_doses) - 1)
     return float(sorted_doses[::-1][index])
 
+
 def volume_at_dose(
     doses: NDArray[np.float64],
     threshold_gy: float,
