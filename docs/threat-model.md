@@ -227,6 +227,7 @@ Each rule maps to at least one automated test. A tool is not merged without its 
 | R10 | Names with extra text (`PTV_Budi`) are redacted; returned names never echo raw input; operator-enabled names pass |
 | R11 | Plan and dose files full of fake free text produce output without any of it; unknown code strings become `null`; a guard test proves the fake values are really written to the files |
 | R12 | Hand-calculated phantoms (cube, gradient, hole, misaligned and descending slices, non-square voxels, shifted origin); a voxel-by-voxel reference for random doses; refusals for mismatched or unsupported input; work and parameter limits |
+| R13 | All 52 IBSI Phase 1 consensus feature values verified against reference; DICOM series and NIfTI end-to-end extraction; refusals for mismatched frames of reference, invalid discretisation parameters, out-of-bounds contours, and work limits |
 
 ## 8. Review
 
@@ -249,5 +250,6 @@ existing tool changes. Record changes in the commit message and in this file's s
 | R10 | `security/roi_names.py`, `tools/rt.py` | `test_roi_names.py`, `test_rt_tools.py`, `test_server.py` |
 | R11 | `tools/rt_common.py`, `tools/rt_dose.py`, `tools/rt_plan.py` | `test_rt_dose_plan.py`, `test_synthetic.py`, `test_server.py` |
 | R12 | `tools/rt_dvh.py`, `dvh.py`, `geometry.py` | `test_rt_dvh_tool.py`, `test_dvh.py`, `test_geometry.py`, `test_server.py` |
+| R13 | `tools/radiomics.py`, `radiomics.py` | `test_radiomics.py`, `test_radiomics_tool.py`, `test_server.py` |
 
 The guard script is tested directly. CI also runs it over every tracked file, so a commit made with `--no-verify` is still caught after the push (the data would already be in the history, so the hook remains the primary defence).

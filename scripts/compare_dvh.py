@@ -148,7 +148,7 @@ def main() -> None:
     parser.add_argument("--gy", type=float, nargs="*", default=[20.0])
     parser.add_argument("--tolerance-gy", type=float, default=0.1)
     parser.add_argument("--tolerance-percent", type=float, default=2.0)
-    parser.add_argument("--tolerance-volume-cm3", type=float, default=0.5)  # <-- tambah ini
+    parser.add_argument("--tolerance-volume-cm3", type=float, default=0.5) 
     parser.add_argument("--json", action="store_true", help="print the rows as JSON")
     args = parser.parse_args()
 

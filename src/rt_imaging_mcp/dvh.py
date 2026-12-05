@@ -74,10 +74,6 @@ def dose_at_volume(
     index = int(np.searchsorted(from_the_top, target - WEIGHT_TOLERANCE, side="left"))
     index = min(index, len(sorted_doses) - 1)
     return float(sorted_doses[::-1][index])
-    index = int(np.searchsorted(from_the_top, target - WEIGHT_TOLERANCE, side="left"))
-    index = min(index, len(sorted_doses) - 1)
-    return float(sorted_doses[::-1][index])
-
 
 def volume_at_dose(
     doses: NDArray[np.float64],

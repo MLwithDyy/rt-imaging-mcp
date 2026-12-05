@@ -322,6 +322,45 @@ def _accumulate_runs_1d(line: NDArray[np.int64], runs: list[tuple[int, int]]) ->
         if val > 0:
             runs.append((val, length))
 
+def _glrlm_entry_points(
+    sz: int, sy: int, sx: int, dz: int, dy: int, dx: int
+) -> list[tuple[int, int, int]]:
+    """Return boundary voxels where rays along (dz, dy, dx) enter the bounding box."""
+    points: list[tuple[int, int, int]] = []
+    z_start, z_end = 0, sz
+    if dz > 0:
+        for y in range(sy):
+            for x in range(sx):
+                points.append((0, y, x))
+        z_start = 1
+    elif dz < 0:
+        for y in range(sy):
+            for x in range(sx):
+                points.append((sz - 1, y, x))
+        z_end = sz - 1
+
+    y_start, y_end = 0, sy
+    if dy > 0:
+        for z in range(z_start, z_end):
+            for x in range(sx):
+                points.append((z, 0, x))
+        y_start = 1
+    elif dy < 0:
+        for z in range(z_start, z_end):
+            for x in range(sx):
+                points.append((z, sy - 1, x))
+        y_end = sy - 1
+
+    if dx > 0:
+        for z in range(z_start, z_end):
+            for y in range(y_start, y_end):
+                points.append((z, y, 0))
+    elif dx < 0:
+        for z in range(z_start, z_end):
+            for y in range(y_start, y_end):
+                points.append((z, y, sx - 1))
+
+    return points
 
 def extract_glrlm_3d(
     image: NDArray[np.float64],

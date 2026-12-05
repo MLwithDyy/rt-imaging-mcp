@@ -421,6 +421,13 @@ def radiomics_extract_features(
     )
 
     name = standardize_roi_name(definition.get("ROIName"), config.extra_roi_names)
+    method_notes = list(METHOD_NOTES)
+    if source_kind == "nifti":
+        method_notes.append(
+            "NIfTI input assumes shared LPS+ physical coordinates with RTSTRUCT; "
+            "DICOM FrameOfReferenceUID is not verified for NIfTI volumes."
+        )
+
     return {
         "roi_number": roi_number,
         "name": name,
@@ -435,5 +442,5 @@ def radiomics_extract_features(
         },
         "discretisation": discretisation_info,
         "features": features,
-        "method_notes": list(METHOD_NOTES),
+        "method_notes": method_notes,
     }
