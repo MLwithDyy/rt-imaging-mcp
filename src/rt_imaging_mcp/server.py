@@ -21,7 +21,7 @@ from rt_imaging_mcp import __version__
 from rt_imaging_mcp.config import ENV_ROOT, Config
 from rt_imaging_mcp.security.allowlist import OPT_IN_KEYWORDS
 from rt_imaging_mcp.security.errors import ConfigError, RtImagingMcpError
-from rt_imaging_mcp.tools import dicom, nifti
+from rt_imaging_mcp.tools import dicom, nifti, radiomics, rt, rt_dose, rt_dvh, rt_plan
 
 INSTRUCTIONS = (
     "Read-only access to local medical image files (DICOM, NIfTI) below one configured "
@@ -112,6 +112,106 @@ def create_server(config: Config) -> MCPServer:
         """
         return nifti.nifti_info(config, path)
 
+    @server.tool(
+        name="rt_structure_summary",
+        title="Summarise an RT structure set",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def rt_structure_summary(path: str) -> dict[str, Any]:
+        """Summarise an RTSTRUCT file (path relative to the root): one entry per structure.
+
+        Structure names are returned only when they match a standard name (TG-263 style);
+        other names are redacted. Returns interpreted type, contour and slice counts, extent
+        in mm and an approximate planar-contour volume. No coordinates or free-text labels.
+        """
+        return rt.rt_structure_summary(config, path)
+
+    @server.tool(
+        name="rt_dose_summary",
+        title="Summarise an RT dose grid",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def rt_dose_summary(path: str) -> dict[str, Any]:
+        """Summarise an RTDOSE file (path relative to the root).
+
+        Returns dose type and units, grid size, voxel size and whole-grid dose statistics
+        (maximum, mean, non-zero voxel count). No dose array, grid position or identifiers.
+        """
+        return rt_dose.rt_dose_summary(config, path)
+
+    @server.tool(
+        name="rt_plan_summary",
+        title="Summarise an RT plan",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def rt_plan_summary(path: str) -> dict[str, Any]:
+        """Summarise an RTPLAN file (path relative to the root).
+
+        Returns intent, approval status, fractions, one entry per beam (type, radiation,
+        energy, angles, dose and meterset) and prescription doses. Plan, beam and machine
+        names and other free text are never returned.
+        """
+        return rt_plan.rt_plan_summary(config, path)
+
+    @server.tool(
+        name="rt_dvh_metrics",
+        title="Dose-volume metrics for one structure",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def rt_dvh_metrics(
+        struct_path: str,
+        dose_path: str,
+        roi_number: int,
+        dose_percentages: list[float] | None = None,
+        volume_thresholds_gy: list[float] | None = None,
+    ) -> dict[str, Any]:
+        """Dose statistics and D/V metrics for one structure (paths relative to the root).
+
+        Combines an RTSTRUCT and an RTDOSE that share a frame of reference. Use
+        rt_structure_summary to find roi_number. dose_percentages gives D(p), the highest dose
+        that at least p percent of the volume receives (default 95, 50, 2). volume_thresholds_gy
+        gives V(t), the volume receiving at least t Gy (default 20). Results are approximate
+        (voxel centres, nearest contour slice) and not validated against a planning system.
+        """
+        return rt_dvh.rt_dvh_metrics(
+            config, struct_path, dose_path, roi_number, dose_percentages, volume_thresholds_gy
+        )
+
+    @server.tool(
+        name="radiomics_extract_features",
+        title="Extract 3D radiomics features for one structure",
+        annotations=_READ_ONLY,
+    )
+    @_guard
+    def radiomics_extract_features(
+        image_path: str,
+        struct_path: str,
+        roi_number: int,
+        bin_width: float | None = None,
+        bin_count: int | None = None,
+        feature_classes: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Extract IBSI-validated 3D radiomics features for one structure (paths relative to root).
+
+        Combines an RTSTRUCT with either a 3D DICOM image series directory (e.g. CT) or a
+        3D NIfTI file (.nii / .nii.gz). Use rt_structure_summary to find roi_number.
+        Specify either bin_width (fixed bin size, default 25.0) or bin_count (fixed bin number).
+        Returns First-Order, 3D GLCM and 3D GLRLM numeric features; never raw pixel arrays.
+        """
+        return radiomics.radiomics_extract_features(
+            config,
+            image_path,
+            struct_path,
+            roi_number,
+            bin_width,
+            bin_count,
+            feature_classes,
+        )
+
     return server
 
 
@@ -133,9 +233,32 @@ def build_parser() -> argparse.ArgumentParser:
         help="Enable an opt-in DICOM keyword (for example StudyDescription). Can be repeated. "
         "These attributes may contain identifiers; enable them only for de-identified data.",
     )
-    parser.add_argument("--max-files", type=int, default=Config.max_files)
-    parser.add_argument("--max-depth", type=int, default=Config.max_depth)
-    parser.add_argument("--max-file-mb", type=int, default=Config.max_file_bytes // (1024 * 1024))
+    parser.add_argument(
+        "--enable-roi-name",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="Also return this structure name (exact match, case-insensitive). Can be repeated. "
+        "Structure names can contain identifiers; enable names only for de-identified data.",
+    )
+    parser.add_argument(
+        "--max-files",
+        type=int,
+        default=Config.max_files,
+        help=f"Maximum files inspected per directory scan (>= 1, default {Config.max_files}).",
+    )
+    parser.add_argument(
+        "--max-depth",
+        type=int,
+        default=Config.max_depth,
+        help=f"Maximum subdirectory depth to traverse (0 = root only, default {Config.max_depth}).",
+    )
+    parser.add_argument(
+        "--max-file-mb",
+        type=int,
+        default=Config.max_file_bytes // (1024 * 1024),
+        help="Maximum single file size in MiB (>= 1, default 1024).",
+    )
     return parser
 
 
@@ -148,6 +271,7 @@ def config_from_args(args: argparse.Namespace) -> Config:
         "max_depth": args.max_depth,
         "max_file_bytes": args.max_file_mb * 1024 * 1024,
         "enabled_opt_in_tags": frozenset(args.enable_tag),
+        "extra_roi_names": frozenset(args.enable_roi_name),
     }
     if args.root:
         return Config.from_root(args.root, **overrides)

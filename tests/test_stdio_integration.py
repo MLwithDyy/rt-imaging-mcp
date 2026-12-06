@@ -47,6 +47,11 @@ def test_server_over_stdio(root: Path) -> None:
         "dicom_get_metadata",
         "dicom_list_allowed_tags",
         "nifti_info",
+        "rt_structure_summary",
+        "rt_dose_summary",
+        "rt_plan_summary",
+        "rt_dvh_metrics",
+        "radiomics_extract_features",
     }
     assert results["meta"].is_error is False
     assert results["scan"].is_error is False

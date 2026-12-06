@@ -25,7 +25,7 @@ _DICOM_MAGIC = b"DICM"
 _SCAN_TAGS = ["Modality", "SeriesInstanceUID", "Rows", "Columns"]
 
 
-def _has_dicom_preamble(path: Path) -> bool:
+def has_dicom_preamble(path: Path) -> bool:
     """True when the file has the DICOM Part 10 preamble ("DICM" at byte 128)."""
     try:
         with path.open("rb") as handle:
@@ -35,7 +35,7 @@ def _has_dicom_preamble(path: Path) -> bool:
         return False
 
 
-def _read_header(path: Path, specific_tags: list[str] | None = None) -> Any:
+def read_header(path: Path, specific_tags: list[str] | None = None) -> Any:
     """Read a DICOM header without pixel data. Any failure becomes a static error."""
     try:
         header = pydicom.dcmread(path, stop_before_pixels=True, specific_tags=specific_tags)
@@ -69,7 +69,7 @@ def dicom_scan_directory(
     start = resolve_in_root(config.root, directory, kind="dir")
     walk = walk_files(start, config.root, max_depth=config.max_depth, max_files=config.max_files)
 
-    groups: dict[tuple[str, str], _Series] = {}
+    groups: dict[tuple[str, str, str], _Series] = {}
     dicom_files = other_files = unreadable = too_large = 0
 
     for file in walk.files:
@@ -80,23 +80,24 @@ def dicom_scan_directory(
         except OSError:
             other_files += 1
             continue
-        if not _has_dicom_preamble(file):
+        if not has_dicom_preamble(file):
             other_files += 1
             continue
         try:
-            header = _read_header(file, _SCAN_TAGS)
+            header = read_header(file, _SCAN_TAGS)
         except NotDicomError:
             unreadable += 1
             continue
 
         dicom_files += 1
         series_uid = str(header.get("SeriesInstanceUID", "") or "")
-        key = (str(file.parent), series_uid)
+        modality = to_jsonable(header.get("Modality"))
+        # The modality is part of the key: files without a series UID never merge across modalities.
+        key = (str(file.parent), series_uid, modality if isinstance(modality, str) else "")
         existing = groups.get(key)
         if existing is not None:
             existing.count += 1
             continue
-        modality = to_jsonable(header.get("Modality"))
         rows = to_jsonable(header.get("Rows"))
         columns = to_jsonable(header.get("Columns"))
         groups[key] = _Series(
@@ -154,11 +155,11 @@ def dicom_get_metadata(
     file = resolve_in_root(config.root, path, kind="file")
     if file.stat().st_size > config.max_file_bytes:
         raise FileTooLargeError()
-    if not _has_dicom_preamble(file):
+    if not has_dicom_preamble(file):
         raise NotDicomError()
 
     allowed = resolve_keywords(keywords, config.enabled_opt_in_tags)
-    header = _read_header(file)
+    header = read_header(file)
     return {"metadata": filter_dataset(header, allowed)}
 
 

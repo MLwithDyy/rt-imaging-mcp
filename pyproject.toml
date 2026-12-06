@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rt-imaging-mcp"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Local, file-based MCP server for medical images and radiotherapy objects with PHI-safe output."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mahdy Firmansyah" }]
-keywords = ["mcp", "dicom", "nifti", "radiotherapy", "radiomics", "medical-imaging"]
+keywords = ["mcp", "dicom", "nifti", "radiotherapy", "medical-imaging", "dose-volume-histogram", "radiomics"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
@@ -23,6 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "mcp>=2.0,<3",
+    "numpy>=1.26",
     "pydicom>=3.0",
     "nibabel>=5.2",
 ]
@@ -31,7 +32,10 @@ dependencies = [
 rt-imaging-mcp = "rt_imaging_mcp.server:main"
 
 [project.urls]
+Homepage = "https://github.com/MLwithDyy/rt-imaging-mcp"
 Repository = "https://github.com/MLwithDyy/rt-imaging-mcp"
+Issues = "https://github.com/MLwithDyy/rt-imaging-mcp/issues"
+Changelog = "https://github.com/MLwithDyy/rt-imaging-mcp/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
@@ -39,8 +43,10 @@ dev = [
     "pytest-cov>=5",
     "ruff>=0.6",
     "mypy>=1.11",
-    "numpy",
 ]
+
+[tool.hatch.version]
+path = "src/rt_imaging_mcp/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rt_imaging_mcp"]
